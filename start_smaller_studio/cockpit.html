@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Start Smaller Studio — Uygulama Kokpiti</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-4 py-5 space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 min-w-0">
+      <div class="space-y-1 min-w-0">
+        <div class="flex items-center gap-2.5">
+          <div class="flex items-end gap-0.5 h-5" aria-hidden="true">
+            <span class="w-1.5 h-2 rounded-sm bg-[var(--warning)]"></span>
+            <span class="w-1.5 h-3.5 rounded-sm bg-[var(--warning)]"></span>
+            <span class="w-1.5 h-5 rounded-sm bg-[var(--warning)]"></span>
+          </div>
+          <h1 class="text-lg font-semibold tracking-tight text-[var(--foreground)]">Start Smaller Studio Kokpiti</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          @StartSmallerStudio • Son canlı kontrol: <span class="text-[var(--foreground)] font-medium">Cross One Thing Off First 34 → 41 izlenme (+7)</span> • 10/10 Shorts MP4 + 2/2 Uzun Video MP4 + API Sync CLI Hazır
+        </p>
+      </div>
+      <div class="flex items-center gap-4 shrink-0">
+        <div class="text-right">
+          <div class="text-xs text-[var(--muted-foreground)]">Toplam İlerleme</div>
+          <div id="overall-progress-label" class="text-sm font-semibold tabular-nums text-[var(--foreground)]">0 / 0 tamamlandı</div>
+        </div>
+        <button id="reset-progress-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 transition">
+          Sıfırla
+        </button>
+      </div>
+    </header>
+
+    <!-- Overall Progress Bar -->
+    <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+      <div id="overall-progress-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+    </div>
+
+    <!-- Tab Strip -->
+    <nav class="flex overflow-x-auto whitespace-nowrap gap-1.5 pb-1 border-b border-[var(--border)]" role="tablist" aria-label="Kokpit sekmeleri">
+      <button type="button" data-tab="cleanup" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium transition">1. Studio Temizliği (15 Dk)</button>
+      <button type="button" data-tab="shorts" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium transition">2. 10 Shorts &amp; Hazır MP4'ler</button>
+      <button type="button" data-tab="polls" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium transition">3. 8 Topluluk Anketi</button>
+      <button type="button" data-tab="longform" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium transition">4. Uzun Videolar (LF01 &amp; LF02)</button>
+      <button type="button" data-tab="kpi" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium transition">5. KPI Teşhis Aracı</button>
+    </nav>
+
+    <!-- Main Tab Panels -->
+    <main class="min-w-0">
+
+      <!-- TAB 1: STUDIO CLEANUP -->
+      <section id="panel-cleanup" class="tab-panel space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Opsiyonel: Tek Komutla YouTube API Otomasyonu (<code class="text-[var(--code-foreground)]">youtube_studio_sync.py</code>)</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                Kendi bilgisayarınızda Google Cloud Desktop OAuth (<code class="text-[var(--code-foreground)]">client_secret.json</code>) ile 7 liste dışı, RLKxsX7w5yc yenileme, 12 başlık temizliği, 2 oynatma listesi, 10 Shorts + 2 Uzun Video yükleme ve SRT altyazıları otomatik uygulayın.
+              </p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] font-medium shrink-0 self-start sm:self-center">Dry-Run Varsayılan</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium text-[var(--foreground)]">1. Önizleme (Değişiklik Yapmaz)</span>
+                <button type="button" data-copy-text="python3 start_smaller_studio/youtube_studio_sync.py --schedule-start 2026-12-21" class="copy-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">Kopyala</button>
+              </div>
+              <div class="font-mono text-[var(--code-foreground)] break-all">python3 start_smaller_studio/youtube_studio_sync.py --schedule-start 2026-12-21</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium text-[var(--foreground)]">2. Canlı Uygulama (OAuth)</span>
+                <button type="button" data-copy-text="python3 start_smaller_studio/youtube_studio_sync.py --apply --client-secret client_secret.json --schedule-start 2026-12-21 --post-comments" class="copy-btn px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium shrink-0">Kopyala</button>
+              </div>
+              <div class="font-mono text-[var(--code-foreground)] break-all">python3 start_smaller_studio/youtube_studio_sync.py --apply --client-secret client_secret.json --schedule-start 2026-12-21 --post-comments</div>
+            </div>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Yalnızca Studio arayüzünden yapılan 4 manuel adım: (1) Bio / Anahtar Kelimeler / Ana Sayfa rafları, (2) A/B Thumbnail Test &amp; Compare, (3) Shorts İlgili Video → <code class="text-[var(--code-foreground)]">RLKxsX7w5yc</code>, (4) Yorum sabitleme &amp; 8 Topluluk Anketi.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">Niş Dışı 7 Video → Liste Dışı Yap</h2>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--warning)] font-medium">Silmeyin!</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Görünürlüğü Herkese Açık yerine Liste Dışı (Unlisted) yapın.</p>
+            <div id="unlist-list" class="space-y-2"></div>
+          </div>
+
+          <div class="space-y-4 min-w-0">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-semibold">Kanal Bio (Açıklama)</h2>
+                <button type="button" data-copy-target="copy-bio" class="copy-btn text-xs px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Kopyala</button>
+              </div>
+              <pre id="copy-bio" class="text-xs whitespace-pre-wrap break-words bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 text-[var(--code-foreground)] font-sans">Struggling to start the task you’ve been avoiding all day?
+
+Start Smaller Studio shares practical, 60-second anti-procrastination resets, micro-habits, and focus systems for writers, builders, and busy minds. No fluff, no 5 AM routines — just tiny first moves that actually break the freeze.
+
+New Shorts every week + practical deep dives. Subscribe and start smaller today.</pre>
+              <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer">
+                <input type="checkbox" data-check-id="chk-bio" class="persist-chk accent-[var(--primary)]" />
+                Bio YouTube Studio → Özelleştirme → Profil'e eklendi
+              </label>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-semibold">Kanal Anahtar Kelimeleri</h2>
+                <button type="button" data-copy-target="copy-keywords" class="copy-btn text-xs px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Kopyala</button>
+              </div>
+              <pre id="copy-keywords" class="text-xs whitespace-pre-wrap break-words bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 text-[var(--code-foreground)] font-mono">start smaller studio, how to stop procrastinating, anti procrastination tips, productivity shorts, micro habits, beat procrastination, overcome blank page, focus tips, deep work, practical productivity, 60 second reset, work habits, how to start working, writer's block tips, executive dysfunction tips</pre>
+              <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer">
+                <input type="checkbox" data-check-id="chk-keywords" class="persist-chk accent-[var(--primary)]" />
+                Ayarlar → Kanal → Temel Bilgiler'e yapıştırıldı
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Layout & Playlists -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <h2 class="text-sm font-semibold">Ana Sayfa (Home) Düzeni &amp; 2 Oynatma Listesi</h2>
+            <div class="space-y-2 text-xs">
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="checkbox" data-check-id="chk-home-tab" class="persist-chk accent-[var(--primary)] mt-0.5" />
+                <span>Ana Sayfa sekmesini aç → Öne Çıkan Video: <code class="text-[var(--code-foreground)]">RLKxsX7w5yc</code> • Raf 1: Popüler Shorts</span>
+              </label>
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium text-[var(--foreground)]">Break Procrastination (60-Second Resets)</span>
+                  <button type="button" data-copy-text="Break Procrastination (60-Second Resets)" class="copy-btn text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Adı Kopyala</button>
+                </div>
+                <p class="text-[var(--muted-foreground)]">Tiny, practical 60-second moves to break task paralysis, stop overthinking, and start the work you have been putting off all day.</p>
+                <label class="flex items-center gap-2 text-[var(--muted-foreground)] cursor-pointer pt-1">
+                  <input type="checkbox" data-check-id="chk-pl-1" class="persist-chk accent-[var(--primary)]" />
+                  Oluşturuldu (10 video eklendi)
+                </label>
+              </div>
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium text-[var(--foreground)]">Beat the Blank Page (Writing &amp; Focus)</span>
+                  <button type="button" data-copy-text="Beat the Blank Page (Writing & Focus)" class="copy-btn text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Adı Kopyala</button>
+                </div>
+                <p class="text-[var(--muted-foreground)]">Practical anti-perfectionism rules, ugly draft habits, and single-tab focus systems for writers, students, and builders staring at a blank screen.</p>
+                <label class="flex items-center gap-2 text-[var(--muted-foreground)] cursor-pointer pt-1">
+                  <input type="checkbox" data-check-id="chk-pl-2" class="persist-chk accent-[var(--primary)]" />
+                  Oluşturuldu (4 video eklendi)
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">Mevcut Uzun Video Yenileme (RLKxsX7w5yc)</h2>
+              <a href="https://www.youtube.com/watch?v=RLKxsX7w5yc" target="_blank" rel="noopener noreferrer" class="text-xs text-[var(--link)] hover:underline">Aç ↗</a>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2 bg-[var(--content)] border border-[var(--border)] rounded-lg p-2">
+                <span class="truncate">A: The 60-Second Reset That Breaks Procrastination</span>
+                <button type="button" data-copy-text="The 60-Second Reset That Breaks Procrastination" class="copy-btn shrink-0 px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Kopyala</button>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-[var(--content)] border border-[var(--border)] rounded-lg p-2">
+                <span class="truncate">B: Why You Can't Start (Even When You Want To)</span>
+                <button type="button" data-copy-text="Why You Can't Start (Even When You Want To)" class="copy-btn shrink-0 px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Kopyala</button>
+              </div>
+              <p class="text-[var(--muted-foreground)]">Thumbnail A/B Test: <code class="text-[var(--code-foreground)]">thumb_60sec_reset.jpg</code> vs <code class="text-[var(--code-foreground)]">thumb_why_you_freeze.jpg</code></p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" data-copy-target="copy-rlk-desc" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">SEO Açıklama Kopyala</button>
+                <button type="button" data-copy-text="What is the one task you've been putting off this week? Write it below — then give it just 60 ugly seconds." class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">Sabit Yorum Kopyala</button>
+              </div>
+              <pre id="copy-rlk-desc" class="hidden">Can't force yourself to start the task you've been avoiding all day? Watch one real project update go from a blank screen to a finished rough draft using a simple 60-second anti-procrastination reset.
+
+No motivation hacks or rigid 5 AM routines — just open the exact file, allow one messy first sentence, and set a 60-second timer to break the freeze.
+
+Chapters
+00:00 The project update you keep putting off
+00:39 Open the exact file
+01:20 Write a rough first sentence
+02:05 Set a 60-second timer
+02:48 See the finished rough draft
+03:09 Try it on your own task
+03:56 Recap
+
+What task are you using the 60-second reset on today? Tell me in the comments.
+
+#procrastination #productivity #focus</pre>
+              <label class="flex items-center gap-2 text-[var(--muted-foreground)] cursor-pointer pt-1">
+                <input type="checkbox" data-check-id="chk-rlk-updated" class="persist-chk accent-[var(--primary)]" />
+                Başlık, A/B Thumbnail, SEO açıklama ve sabit yorum güncellendi
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Existing 12 Shorts Cleanup Table -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 class="text-sm font-semibold">Mevcut 12 Ana Shorts (#Shorts Kaldır + İlgili Video Bağla)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Tümünde İlgili Video → RLKxsX7w5yc</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-2 font-medium">Tamam</th>
+                  <th class="py-2 pr-3 font-medium">Temiz Başlık</th>
+                  <th class="py-2 pr-3 font-medium">İzlenme</th>
+                  <th class="py-2 pr-3 font-medium">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="existing-shorts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 10 SHORTS & READY MP4S -->
+      <section id="panel-shorts" class="tab-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-[var(--muted-foreground)]">Filtre:</span>
+            <button type="button" data-week="all" class="week-filter px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Tümü (10)</button>
+            <button type="button" data-week="ready" class="week-filter px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">MP4 Hazır (10)</button>
+            <button type="button" data-week="Week 1" class="week-filter px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Hafta 1</button>
+            <button type="button" data-week="Week 2" class="week-filter px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Hafta 2</button>
+            <button type="button" data-week="Week 3" class="week-filter px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Hafta 3</button>
+            <button type="button" data-week="Week 4" class="week-filter px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Hafta 4</button>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">İlişkili Video: RLKxsX7w5yc</span>
+        </div>
+        <div id="shorts-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: 8 COMMUNITY POLLS -->
+      <section id="panel-polls" class="tab-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Topluluk anketleri abone olmayan kullanıcıların ana sayfasına düşer. Her anketi yayınladıktan hemen sonra verilen sabit yanıt yorumunu ekleyin.
+          </p>
+        </div>
+        <div id="polls-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 4: LONGFORM BLUEPRINTS -->
+      <section id="panel-longform" class="tab-panel hidden space-y-4">
+        <div id="longform-grid" class="grid grid-cols-1 gap-4"></div>
+      </section>
+
+      <!-- TAB 5: KPI DIAGNOSTIC TOOL -->
+      <section id="panel-kpi" class="tab-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-5">
+          <div>
+            <h2 class="text-sm font-semibold">YouTube Studio KPI Teşhis Aracı</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              YouTube Studio Analitik değerlerinizi girin; hedef eşiklere göre hangi metriği düzeltmeniz gerektiğini anında görün.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <label class="space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-[var(--foreground)] font-medium">Shorts İzlenmeyi Seçti (Viewed vs Swiped)</span>
+                <span id="val-viewed" class="font-mono tabular-nums font-semibold">52%</span>
+              </div>
+              <input id="inp-viewed" type="range" min="10" max="100" value="52" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)]">Hedef: 70%+</div>
+            </label>
+
+            <label class="space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-[var(--foreground)] font-medium">Shorts Ort. İzlenme Yüzdesi (APV)</span>
+                <span id="val-apv" class="font-mono tabular-nums font-semibold">74%</span>
+              </div>
+              <input id="inp-apv" type="range" min="20" max="150" value="74" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)]">Hedef: 95%+ (20–26 sn Shorts)</div>
+            </label>
+
+            <label class="space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-[var(--foreground)] font-medium">Uzun Video CTR (Tıklama Oranı)</span>
+                <span id="val-ctr" class="font-mono tabular-nums font-semibold">2.8%</span>
+              </div>
+              <input id="inp-ctr" type="range" min="0.5" max="15" step="0.1" value="2.8" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)]">Hedef: 5.0%+</div>
+            </label>
+
+            <label class="space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-[var(--foreground)] font-medium">Uzun Video İlk 30 Sn Tutunma</span>
+                <span id="val-ret" class="font-mono tabular-nums font-semibold">48%</span>
+              </div>
+              <input id="inp-ret" type="range" min="10" max="100" value="48" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)]">Hedef: 65%+</div>
+            </label>
+          </div>
+          <div id="kpi-diagnosis" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-200 border border-[var(--border)]">
+    Kopyalandı
+  </div>
+
+  <script>
+    const STORAGE_KEY = "sss_cockpit_checks_v1";
+
+    const UNLIST_ITEMS = [
+      { id: "unl-1", title: "GTA VI: The 13-Year Wait That Changed Gaming Forever", url: "https://www.youtube.com/watch?v=TCc3Ms0h_8U", tag: "Oyun • 4 izlenme" },
+      { id: "unl-2", title: "GTA VI Is Finally Here! Welcome Back to Vice City", url: "https://www.youtube.com/shorts/W6VqBSLMchM", tag: "Oyun • 7 izlenme" },
+      { id: "unl-3", title: "How Ancient Greeks Predicted Eclipses With Gears", url: "https://www.youtube.com/shorts/uH2-EfYMkIM", tag: "Tarih • 35 izlenme" },
+      { id: "unl-4", title: "Which Cup Gets the Bounce?", url: "https://www.youtube.com/shorts/X1_W89bVP_U", tag: "Bulmaca • 6 izlenme" },
+      { id: "unl-5", title: "Which Orange Dot Is Bigger?", url: "https://www.youtube.com/shorts/jinNJEuVOgQ", tag: "İllüzyon • 0 izlenme" },
+      { id: "unl-6", title: "Doğada sakin bir an", url: "https://www.youtube.com/shorts/ZHTGIhVcnrU", tag: "Türkçe • 3 izlenme" },
+      { id: "unl-7", title: "Doğal işler", url: "https://www.youtube.com/shorts/MnSLmozpakc", tag: "Türkçe • 0 izlenme" }
+    ];
+
+    const EXISTING_SHORTS = [
+      { id: "exs-1", title: "Your First Sentence Is Allowed to Be Bad", views: 62, url: "https://www.youtube.com/shorts/qdz-fdS3Llw", comment: "What sentence or draft are you letting be messy today?" },
+      { id: "exs-2", title: "Open the File. That's the First Step", views: 46, url: "https://www.youtube.com/shorts/8ik3f6-levI", comment: "Just opening the file counts. Which file are you opening next?" },
+      { id: "exs-3", title: "Cross One Thing Off First", views: 41, url: "https://www.youtube.com/shorts/bdeePZChwlQ", comment: "What's ONE item you're intentionally skipping today?" },
+      { id: "exs-4", title: "The 2-Minute Trick That Makes Starting Easy", views: 40, url: "https://www.youtube.com/shorts/jIDZVI8mWLk", comment: "Could you commit to 2 minutes on the task you're avoiding?" },
+      { id: "exs-5", title: "Type Three Headings First", views: 34, url: "https://www.youtube.com/shorts/4lmMVT5WKlU", comment: "Drop the topic of the draft you're stuck on right now." },
+      { id: "exs-6", title: "Keep Only One Tab Open", views: 28, url: "https://www.youtube.com/shorts/rt2KHw0XKKg", comment: "How many tabs are open right now?" },
+      { id: "exs-7", title: "Open the File First", views: 25, url: "https://www.youtube.com/shorts/KSaneu3g7Ao", comment: "" },
+      { id: "exs-8", title: "Start With Two Minutes", views: 19, url: "https://www.youtube.com/shorts/GgMXgDh7vtM", comment: "" },
+      { id: "exs-9", title: "Stop Overthinking: Choose One Clear Next Action", views: 5, url: "https://www.youtube.com/shorts/JtYI9TW6tNQ", comment: "" },
+      { id: "exs-10", title: "Try a 60-Second Start", views: 2, url: "https://www.youtube.com/shorts/vKT2ohA2T5E", comment: "" },
+      { id: "exs-11", title: "Do This Tonight for an Easier Tomorrow", views: 2, url: "https://www.youtube.com/shorts/1-i2EGJ2kjY", comment: "" },
+      { id: "exs-12", title: "Your Phone Needs a Parking Spot | Focus Tip", views: 1, url: "https://www.youtube.com/shorts/zAlhdSPdsvQ", comment: "" }
+    ];
+
+    const SHORTS_PACK = [
+      {
+        id: "ep01", day: "Week 1 - Monday", playlist: "Break Procrastination (60-Second Resets)",
+        mp4: "start_smaller_studio/renders/ep01_your_todo_list_is_why_you_cant_start.mp4",
+        title: "Your To-Do List Is Why You Can't Start",
+        script: "Your to-do list isn't motivating you. It's freezing you. Don't pick the easiest task first. Pick one item you refuse to do today and cross it straight off with a thick pen. The second that guilt disappears, your brain stops fighting you. Circle the single line left that actually matters, and give it sixty messy seconds. What's the one task you're crossing off today? Drop it below.",
+        description: "Staring at a crowded to-do list makes it harder to start. Crossing off one task you refuse to do today removes the guilt so you can move on what actually matters.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#productivity #procrastination #focus",
+        comment: "What is the ONE task you are intentionally crossing off your list today?"
+      },
+      {
+        id: "ep02", day: "Week 1 - Wednesday", playlist: "Beat the Blank Page (Writing & Focus)",
+        mp4: "start_smaller_studio/renders/ep02_the_ugly_draft_rule.mp4",
+        title: "The 'Ugly Draft' Rule Every Pro Writer Uses",
+        script: "You're not bad at writing. You're just editing before the page has anything on it. Pro writers split the job in two. First, type one horribly blunt sentence that just says what you mean. No clever wording. No fixing typos. Once ugly words exist, your brain can finally improve them. You can't polish a blank page. Comment UGLY if you're writing something today and refusing to perfect it yet.",
+        description: "Perfectionism stops most writing before sentence one. Use the ugly draft rule: separate drafting from editing so your brain finally has something real to shape.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#writingtips #procrastination #productivity",
+        comment: "Drop UGLY below if you are giving yourself permission to write a messy first draft today."
+      },
+      {
+        id: "ep03", day: "Week 1 - Friday", playlist: "Break Procrastination (60-Second Resets)",
+        mp4: "start_smaller_studio/renders/ep03_why_ill_do_it_later_always_wins.mp4",
+        title: "Why 'I'll Do It Later' Always Wins",
+        script: "When you say I'll do it later, your brain literally treats tomorrow's you like a total stranger. That's why dumping hard work on your future self feels free right now. Break that lie in ten seconds. Open the task, write one sentence explaining what the very first step is, and stop there. Tomorrow's you won't need motivation, just momentum. What task are you pushing to later right now?",
+        description: "Procrastination is often future-self bias in disguise. Leave one clear starting breadcrumb now so tomorrow's you starts with momentum instead of friction.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#procrastination #mindset #productivity",
+        comment: "Be honest: which task have you pushed to 'later' at least three times this week?"
+      },
+      {
+        id: "ep04", day: "Week 2 - Monday", playlist: "Break Procrastination (60-Second Resets)",
+        mp4: "start_smaller_studio/renders/ep04_delete_your_morning_routine.mp4",
+        title: "Delete Your Morning Routine. Try This 10-Second Start",
+        script: "Your forty-five-minute morning routine might actually be hiding your procrastination. Cold showers and journal prompts feel productive, yet the real task stays untouched until noon. Try the ten-second start tomorrow instead. Before you open a single message, touch the file for your hardest task and type three messy bullet points. That tiny friction drop beats a perfect routine every time. Would you keep or skip your morning routine?",
+        description: "An elaborate morning routine can quietly become a delay tactic. Replace hesitation with a 10-second start directly inside your most important file.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#morningroutine #productivity #habits",
+        comment: "Keep or skip? Does your morning routine help you start or just delay the hard work?"
+      },
+      {
+        id: "ep05", day: "Week 2 - Wednesday", playlist: "Break Procrastination (60-Second Resets)",
+        mp4: "start_smaller_studio/renders/ep05_stop_cleaning_your_desk.mp4",
+        title: "Stop Cleaning Your Desk Before You Start",
+        script: "Wiping your desk and sorting folders feels responsible, right? It's actually avoidance wearing a productivity costume. Your brain trades hard emotional work for easy visual neatness. Catch yourself the second you reach for a stray mug or notebook. Set everything down, push your chair in, and open the exact document you're dodging before tidying a single corner. Clean up is your reward after. What's your favorite fake-productive stall tactic?",
+        description: "Cleaning your desk, renaming folders, or color-coding lists right before hard work is productive procrastination. Start first and earn the cleanup after.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#procrastination #focus #workhabits",
+        comment: "What is your #1 'fake-productive' stall tactic right before hard work? (Mine is email sorting.)"
+      },
+      {
+        id: "ep06", day: "Week 2 - Friday", playlist: "Beat the Blank Page (Writing & Focus)",
+        mp4: "start_smaller_studio/renders/ep06_the_3_word_file_name.mp4",
+        title: "The 3-Word File Name That Stops Overthinking",
+        script: "Naming a document Final Report tells your brain every sentence has to be flawless. Instant freeze. Try changing the file name to three simple words: Ugly Draft Zero. It sounds ridiculous, and that's exactly why it works. You drop the silent pressure to impress anyone before paragraph one even exists. Rename the page first, then type two rough lines without pausing. What file have you been avoiding all week?",
+        description: "Heavy file names raise perfectionism pressure before you write a word. Renaming your blank doc to 'Ugly Draft 00' drops the stakes so you actually start.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#writingtips #overthinking #focus",
+        comment: "What is the name of the file you have been staring at (or avoiding) all week?"
+      },
+      {
+        id: "ep07", day: "Week 3 - Monday", playlist: "Break Procrastination (60-Second Resets)",
+        mp4: "start_smaller_studio/renders/ep07_why_you_doomscroll_before_hard_tasks.mp4",
+        title: "Why You Doomscroll Right Before Hard Tasks",
+        script: "You don't pick up your phone because you're lazy. You grab it because a confusing task triggers stress, and scrolling is the fastest numb button you own. Next time your hand reaches over, pause for one slow exhale. Place it screen-down past arm's reach, then write the single question making the task unclear. Clarity kills the urge fast. Phone or extra tabs—which traps you more?",
+        description: "Doomscrolling right before work is an emotional avoidance reflex, not laziness. Name the exact question making the task vague and the urge fades fast.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#doomscrolling #focus #procrastination",
+        comment: "Be honest — phone scrolling or opening random browser tabs: which traps you faster?"
+      },
+      {
+        id: "ep08", day: "Week 3 - Wednesday", playlist: "Beat the Blank Page (Writing & Focus)",
+        mp4: "start_smaller_studio/renders/ep08_never_end_workday_on_finished_task.mp4",
+        title: "Never End Your Workday on a Finished Task",
+        script: "Finishing a task completely before logging off sounds smart, until tomorrow morning hits and you stare at another blank screen. Ernest Hemingway used a better trick. Always stop right in the middle of a sentence when you already know what comes next. Leave a half-typed line waiting for you. Tomorrow, instead of starting cold, you just finish that thought and roll forward. Have you ever left work halfway on purpose?",
+        description: "The Hemingway Bridge beats the morning blank-page freeze: stop while you still have momentum and leave one half-finished sentence for tomorrow.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#writingtips #productivity #habits",
+        comment: "Have you ever tried stopping mid-sentence on purpose? Yes or no — would you try it tonight?"
+      },
+      {
+        id: "ep09", day: "Week 3 - Friday", playlist: "Beat the Blank Page (Writing & Focus)",
+        mp4: "start_smaller_studio/renders/ep09_close_every_tab_except_one.mp4",
+        title: "Close Every Tab Except the One You're Scared Of",
+        script: "Having twenty open tabs doesn't mean you're busy. It usually means you're hiding from one specific tab. Those nineteen harmless pages give your brain constant escape routes every time the hard work feels awkward. Take five seconds right now and close everything except the single window you've been dodging. No background noise. No backup escape. Just stay with it for sixty honest seconds. How many tabs are open right now?",
+        description: "Extra browser tabs are silent escape routes from discomfort. Close every decoy tab and give the one window you are avoiding 60 honest seconds.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#focus #digitalminimalism #productivity",
+        comment: "No cheating — how many browser tabs do you have open right this second?"
+      },
+      {
+        id: "ep10", day: "Week 4 - Monday", playlist: "Break Procrastination (60-Second Resets)",
+        mp4: "start_smaller_studio/renders/ep10_i_timed_how_long_starting_takes.mp4",
+        title: "I Timed How Long Starting Actually Takes",
+        script: "We act like starting a dreaded task hurts for hours, so I actually timed the resistance. Turns out the worst part isn't the work. It's the first forty-five seconds of staring and bargaining with yourself. Once the timer crosses minute one, your brain stops arguing and shifts into problem-solving mode. Next time you freeze, don't commit to finishing. Just survive those forty-five seconds. Try timing it today and share your number.",
+        description: "Starting rarely hurts for hours — the real friction peaks in the first 45 seconds. Time it once and watch the procrastination story fall apart.\n\nWatch the full 60-second reset: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#procrastination #experiment #productivity",
+        comment: "Time how long it takes you to actually start typing today and drop your seconds below."
+      }
+    ];
+
+    const POLLS = [
+      { id: "poll-1", day: "Hafta 1 • Salı", q: "What actually stops you from starting a task the most?", opts: ["Scrolling my phone", "Fear it won't be good", "Too many tasks on the list", "Zero energy / overwhelm"], reply: "If you picked \"Fear it won't be good\", watch our top reset: Your First Sentence Is Allowed to Be Bad → https://www.youtube.com/shorts/qdz-fdS3Llw" },
+      { id: "poll-2", day: "Hafta 1 • Perşembe", q: "Be honest: how many browser tabs do you have open right now?", opts: ["1–5 (calm)", "6–15 (getting messy)", "16–30 (escape routes)", "30+ (don't judge me)"], reply: "Pick one tab to keep and close the rest for 60 seconds: https://www.youtube.com/shorts/rt2KHw0XKKg" },
+      { id: "poll-3", day: "Hafta 2 • Salı", q: "Which \"fake-productive\" stall tactic traps you fastest?", opts: ["Cleaning my desk", "Checking email / messages", "Reorganizing my to-do list", "Watching productivity videos"], reply: "Guilty as charged on #3. Try the 60-second reset instead of making a prettier list: https://www.youtube.com/watch?v=RLKxsX7w5yc" },
+      { id: "poll-4", day: "Hafta 2 • Perşembe", q: "When you finally start a dreaded task, how long until the resistance fades?", opts: ["Under 1 minute", "2–5 minutes", "10+ minutes", "It never fades for me"], reply: "Most people feel the peak resistance in the first 45–60 seconds. Test the 60-second rule today: https://www.youtube.com/watch?v=RLKxsX7w5yc" },
+      { id: "poll-5", day: "Hafta 3 • Salı", q: "What helps you beat a blank page faster?", opts: ["Writing a terrible first sentence", "Typing 3 rough headings", "Setting a tiny countdown timer", "I walk away and come back later"], reply: "Combining \"ugly first sentence\" + \"60-second timer\" beats blank-page freeze every time: https://www.youtube.com/shorts/qdz-fdS3Llw" },
+      { id: "poll-6", day: "Hafta 3 • Perşembe", q: "Where do you leave your phone while trying to focus?", opts: ["Face-up next to me", "Face-down on the desk", "In another room", "In my pocket"], reply: "Out of arm's reach beats willpower every single time. See our phone parking spot tip: https://www.youtube.com/shorts/zAlhdSPdsvQ" },
+      { id: "poll-7", day: "Hafta 4 • Salı", q: "Which time of day do you procrastinate the hardest?", opts: ["First hour of the morning", "Right after lunch", "Late afternoon slump", "Late night"], reply: "Whatever your slump window is, lower the starting move down to 60 seconds: https://www.youtube.com/watch?v=RLKxsX7w5yc" },
+      { id: "poll-8", day: "Hafta 4 • Perşembe", q: "Which deep-dive video should we make next?", opts: ["I tested 5 anti-procrastination rules for 7 days", "How to write anything in 5 minutes (ugly draft method)", "How to cut a 20-item to-do list down to 1", "Phone-free morning start experiment"], reply: "Vote counts! We'll build the next long-form experiment around the winner." }
+    ];
+
+    const LONGFORMS = [
+      {
+        id: "lf01",
+        badge: "LF01 • 5:47 1080p MP4 HAZIR",
+        mp4File: "start_smaller_studio/renders/lf01_tested_5_anti_procrastination_rules.mp4",
+        titles: [
+          "I Tested 5 Anti-Procrastination Rules for 7 Days (Only 1 Worked)",
+          "I Tried Every Procrastination Hack for a Week (Here's the Winner)"
+        ],
+        thumbs: "thumb_only_1_worked.jpg (ONLY 1 WORKED)",
+        scriptFile: "start_smaller_studio/longform_scripts/lf01_tested_5_anti_procrastination_rules.md",
+        audioFile: "start_smaller_studio/longform_audio/lf01_voice_with_bgm.mp3",
+        srtFile: "start_smaller_studio/longform_audio/lf01_captions.srt",
+        chapters: ["00:00 The 7-Day Scoreboard Setup", "00:52 Rule 1: The 5-Second Countdown", "01:40 Rule 2: Eat the Frog First", "02:31 Rule 3: Pomodoro 25/5", "03:18 Rule 4: Full Desk & App Reset", "04:07 Rule 5: The 60-Second Ugly Start (Winner)", "05:15 How to Run Only the Winner Tomorrow"],
+        description: "Everyone swears the same five anti-procrastination rules will fix your focus overnight. So I stopped collecting advice and tested all five on real, dreaded tasks for seven days.\n\nChapters\n00:00 The 7-Day Scoreboard Setup\n00:52 Rule 1: The 5-Second Countdown\n01:40 Rule 2: Eat the Frog First\n02:31 Rule 3: Pomodoro 25/5\n03:18 Rule 4: Full Desk & App Reset\n04:07 Rule 5: The 60-Second Ugly Start (Winner)\n05:15 How to Run Only the Winner Tomorrow\n\nWatch next: https://www.youtube.com/watch?v=RLKxsX7w5yc\n\n#procrastination #productivity #focus",
+        comment: "Scoreboard question: which rule do YOU want to throw out first — 5-Second Rule, Eat the Frog, Pomodoro, or Desk Reset?"
+      },
+      {
+        id: "lf02",
+        badge: "LF02 • 3:33 1080p MP4 HAZIR",
+        mp4File: "start_smaller_studio/renders/lf02_the_blank_page_cure.mp4",
+        titles: [
+          "The Blank Page Cure: How to Write Anything in 5 Minutes",
+          "How to Stop Staring at a Blank Screen (5-Minute Ugly Draft Method)"
+        ],
+        thumbs: "thumb_blank_page_5min.jpg (0 WORDS / 5 MIN DRAFT)  •  thumb_ugly_draft_cure.jpg (WRITE FASTER)",
+        scriptFile: "start_smaller_studio/longform_scripts/lf02_the_blank_page_cure.md",
+        audioFile: "start_smaller_studio/longform_audio/lf02_voice_with_bgm.mp3",
+        srtFile: "start_smaller_studio/longform_audio/lf02_captions.srt",
+        chapters: ["00:00 Why the Blinking Cursor Freezes Your Brain", "00:34 Minute 1: Rename the File to Lower the Stakes", "01:14 Minute 2: Type Three Blunt Headings", "01:54 Minute 3–4: The Zero-Backspace Sprint", "02:34 Minute 5: The One-Pass Polish", "02:59 Before vs. After + Your 5-Minute Challenge"],
+        description: "Staring at a blinking cursor for 40 minutes doesn't mean you are bad at writing — it means you are trying to create and edit at the exact same time.\n\nChapters\n00:00 Why the Blinking Cursor Freezes Your Brain\n00:34 Minute 1: Rename the File to Lower the Stakes\n01:14 Minute 2: Type Three Blunt Headings\n01:54 Minute 3–4: The Zero-Backspace Sprint\n02:34 Minute 5: The One-Pass Polish\n02:59 Before vs. After + Your 5-Minute Challenge\n\n#writingtips #productivity #procrastination",
+        comment: "Drop the type of blank page you're facing today (email / essay / report / script) — then rename the file UGLY DRAFT 00 and start the 5-minute clock."
+      }
+    ];
+
+    function loadChecks() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function saveChecks(state) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    let checkState = loadChecks();
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 1500);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Kopyalandı!");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Kopyalandı!");
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function renderUnlist() {
+      const root = document.getElementById("unlist-list");
+      root.innerHTML = UNLIST_ITEMS.map(item => `
+        <label class="flex items-start gap-2.5 p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] cursor-pointer text-xs min-w-0">
+          <input type="checkbox" data-check-id="${item.id}" class="persist-chk accent-[var(--primary)] mt-0.5 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-[var(--foreground)] truncate">${escapeHtml(item.title)}</span>
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline shrink-0">Aç ↗</a>
+            </div>
+            <div class="text-[var(--muted-foreground)]">${escapeHtml(item.tag)}</div>
+          </div>
+        </label>
+      `).join("");
+    }
+
+    function renderExistingShorts() {
+      const tbody = document.getElementById("existing-shorts-tbody");
+      tbody.innerHTML = EXISTING_SHORTS.map(s => `
+        <tr class="border-b border-[var(--border)] last:border-b-0">
+          <td class="py-2 pr-2"><input type="checkbox" data-check-id="${s.id}" class="persist-chk accent-[var(--primary)]" /></td>
+          <td class="py-2 pr-3 font-medium text-[var(--foreground)]">
+            <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--link)] hover:underline">${escapeHtml(s.title)}</a>
+          </td>
+          <td class="py-2 pr-3 tabular-nums text-[var(--muted-foreground)]">${s.views}</td>
+          <td class="py-2 flex flex-wrap gap-1.5">
+            <button type="button" data-copy-raw="${escapeHtml(s.title)}" class="copy-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Başlık</button>
+            ${s.comment ? `<button type="button" data-copy-raw="${escapeHtml(s.comment)}" class="copy-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Yorum</button>` : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    let currentWeekFilter = "all";
+    function renderShorts() {
+      const root = document.getElementById("shorts-cards");
+      const items = SHORTS_PACK.filter(ep => {
+        if (currentWeekFilter === "all") return true;
+        if (currentWeekFilter === "ready") return Boolean(ep.mp4);
+        return ep.day.startsWith(currentWeekFilter);
+      });
+      root.innerHTML = items.map(ep => {
+        const renderCmd = ep.mp4
+          ? `/home/antigravity/.venv-sss-render/bin/python start_smaller_studio/render_kinetic_short.py --episode ${ep.id}`
+          : `python3 start_smaller_studio/produce_short.py --episode ${ep.id} --local-clips "clip1.mp4,clip2.mp4,clip3.mp4,clip4.mp4"`;
+        return `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">${ep.id.toUpperCase()}</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${escapeHtml(ep.day)}</span>
+                ${ep.mp4 ? `<span class="text-xs px-2 py-0.5 rounded bg-[var(--success)]/15 text-[var(--success)] font-semibold">MP4 HAZIR</span>` : `<span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Senaryo Hazır</span>`}
+              </div>
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(ep.title)}</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(ep.playlist)}</p>
+            </div>
+            <input type="checkbox" data-check-id="sh-${ep.id}" title="Yüklendi" class="persist-chk accent-[var(--primary)] mt-1 shrink-0" />
+          </div>
+          ${ep.mp4 ? `<div class="text-xs bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 font-mono text-[var(--code-foreground)] break-all">${escapeHtml(ep.mp4)}</div>` : ""}
+          <p class="text-xs text-[var(--foreground)] bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">${escapeHtml(ep.script)}</p>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" data-copy-raw="${escapeHtml(ep.title)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Başlık</button>
+            <button type="button" data-copy-raw="${escapeHtml(ep.script)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">Senaryo</button>
+            <button type="button" data-copy-raw="${escapeHtml(ep.description)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">Açıklama</button>
+            <button type="button" data-copy-raw="${escapeHtml(ep.comment)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">Sabit Yorum</button>
+            <button type="button" data-copy-raw="${escapeHtml(renderCmd)}" class="copy-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--foreground)]">CLI Komutu</button>
+          </div>
+        </article>`;
+      }).join("");
+      syncCheckboxes();
+    }
+
+    function renderPolls() {
+      const root = document.getElementById("polls-grid");
+      root.innerHTML = POLLS.map(p => {
+        const optsBlock = p.opts.map(o => `- ${o}`).join("\n");
+        return `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(p.day)}</div>
+              <h3 class="text-sm font-semibold text-[var(--foreground)] mt-0.5">${escapeHtml(p.q)}</h3>
+            </div>
+            <input type="checkbox" data-check-id="${p.id}" class="persist-chk accent-[var(--primary)] mt-1 shrink-0" />
+          </div>
+          <ul class="space-y-1 text-xs text-[var(--foreground)]">
+            ${p.opts.map(o => `<li class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">${escapeHtml(o)}</li>`).join("")}
+          </ul>
+          <div class="flex flex-wrap gap-1.5 text-xs pt-1">
+            <button type="button" data-copy-raw="${escapeHtml(p.q)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Soruyu Kopyala</button>
+            <button type="button" data-copy-raw="${escapeHtml(optsBlock)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">4 Seçeneği Kopyala</button>
+            <button type="button" data-copy-raw="${escapeHtml(p.reply)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">Sabit Yanıt</button>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function renderLongform() {
+      const root = document.getElementById("longform-grid");
+      root.innerHTML = LONGFORMS.map(lf => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--warning)] font-medium">${escapeHtml(lf.badge)}</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--success)]/15 text-[var(--success)] font-semibold">MP4 HAZIR</span>
+              </div>
+              <h3 class="text-base font-semibold text-[var(--foreground)] mt-1.5">${escapeHtml(lf.titles[0])}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Alternatif Başlık: ${escapeHtml(lf.titles[1])}</p>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] shrink-0 cursor-pointer">
+              <input type="checkbox" data-check-id="chk-${lf.id}" class="persist-chk accent-[var(--primary)]" />
+              Yüklendi
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-medium text-[var(--foreground)]">Hazır 1080p MP4 Video</div>
+              <div class="font-mono text-[var(--code-foreground)] break-all">${escapeHtml(lf.mp4File)}</div>
+              <div class="font-medium text-[var(--foreground)] pt-2">Hazır Thumbnail Dosyası</div>
+              <div class="font-mono text-[var(--code-foreground)] break-words">${escapeHtml(lf.thumbs)}</div>
+              <div class="font-medium text-[var(--foreground)] pt-2">Tam Senaryo Dosyası</div>
+              <div class="font-mono text-[var(--code-foreground)] break-all">${escapeHtml(lf.scriptFile)}</div>
+              <div class="font-medium text-[var(--foreground)] pt-2">Seslendirme + BGM MP3</div>
+              <div class="font-mono text-[var(--code-foreground)] break-all">${escapeHtml(lf.audioFile)}</div>
+              <div class="font-medium text-[var(--foreground)] pt-2">YouTube Altyazı (SRT)</div>
+              <div class="font-mono text-[var(--code-foreground)] break-all">${escapeHtml(lf.srtFile)}</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-medium text-[var(--foreground)]">Bölümler (Chapters)</div>
+              ${lf.chapters.map(c => `<div class="font-mono text-[var(--muted-foreground)]">${escapeHtml(c)}</div>`).join("")}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" data-copy-raw="${escapeHtml(lf.titles[0])}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Başlık A</button>
+            <button type="button" data-copy-raw="${escapeHtml(lf.titles[1])}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">Başlık B</button>
+            <button type="button" data-copy-raw="${escapeHtml(lf.description)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">SEO Açıklama</button>
+            <button type="button" data-copy-raw="${escapeHtml(lf.comment)}" class="copy-btn px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">Sabit Yorum</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function updateProgress() {
+      const boxes = Array.from(document.querySelectorAll(".persist-chk"));
+      const uniqueIds = new Set(boxes.map(b => b.dataset.checkId));
+      const allIds = new Set([
+        ...UNLIST_ITEMS.map(x => x.id),
+        "chk-bio", "chk-keywords", "chk-home-tab", "chk-pl-1", "chk-pl-2", "chk-rlk-updated",
+        ...EXISTING_SHORTS.map(x => x.id),
+        ...SHORTS_PACK.map(x => `sh-${x.id}`),
+        ...POLLS.map(x => x.id),
+        ...LONGFORMS.map(x => `chk-${x.id}`)
+      ]);
+      const total = allIds.size;
+      const done = Array.from(allIds).filter(id => Boolean(checkState[id])).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("overall-progress-label").textContent = `${done} / ${total} (%${pct})`;
+      document.getElementById("overall-progress-bar").style.width = `${pct}%`;
+    }
+
+    function syncCheckboxes() {
+      document.querySelectorAll(".persist-chk").forEach(el => {
+        el.checked = Boolean(checkState[el.dataset.checkId]);
+      });
+      updateProgress();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`panel-${name}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === name;
+        btn.className = active
+          ? "tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition"
+          : "tab-btn px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 transition";
+      });
+    }
+
+    function updateKPI() {
+      const viewed = Number(document.getElementById("inp-viewed").value);
+      const apv = Number(document.getElementById("inp-apv").value);
+      const ctr = Number(document.getElementById("inp-ctr").value);
+      const ret = Number(document.getElementById("inp-ret").value);
+      document.getElementById("val-viewed").textContent = `${viewed}%`;
+      document.getElementById("val-apv").textContent = `${apv}%`;
+      document.getElementById("val-ctr").textContent = `${ctr.toFixed(1)}%`;
+      document.getElementById("val-ret").textContent = `${ret}%`;
+
+      const cards = [
+        {
+          label: "Shorts İlk 2 Sn Kanca",
+          ok: viewed >= 70,
+          warn: viewed >= 55 && viewed < 70,
+          val: `${viewed}% / 70%+`,
+          tip: viewed >= 70
+            ? "Harika! İlk kare ve kanca kaydırmayı durduruyor."
+            : "İlk cümleyi daha sert bir acı noktasıyla açın ve statik slayt yerine POV/hareketli sahne kullanın."
+        },
+        {
+          label: "Shorts Akış & Döngü (APV)",
+          ok: apv >= 95,
+          warn: apv >= 75 && apv < 95,
+          val: `${apv}% / 95%+`,
+          tip: apv >= 95
+            ? "Mükemmel! Algoritma 2. test havuzunu açmaya hazır."
+            : "Videoyu 20–24 sn bandında tutun, gereksiz giriş cümlelerini kesin ve sonu başa bağlayan soru ekleyin."
+        },
+        {
+          label: "Uzun Video Paketleme (CTR)",
+          ok: ctr >= 5.0,
+          warn: ctr >= 3.5 && ctr < 5.0,
+          val: `${ctr.toFixed(1)}% / 5.0%+`,
+          tip: ctr >= 5.0
+            ? "Güçlü tıklama oranı! Başlık/thumbnail ikilisi çalışıyor."
+            : "YouTube Studio Test & Compare ile A/B thumbnail değiştirin (max 2–3 dev kelime, yüksek kontrast)."
+        },
+        {
+          label: "Uzun Video İlk 30 Sn Tutunma",
+          ok: ret >= 65,
+          warn: ret >= 50 && ret < 65,
+          val: `${ret}% / 65%+`,
+          tip: ret >= 65
+            ? "Güçlü giriş! İzleyici vaadinizi alıp videoda kalıyor."
+            : "İlk 10 saniyede kanal intro'su yapmayın; doğrudan sonucu/puan tablosunu veya canlı sorunu gösterin."
+        }
+      ];
+
+      document.getElementById("kpi-diagnosis").innerHTML = cards.map(c => {
+        const badgeCls = c.ok
+          ? "text-[var(--success)]"
+          : c.warn ? "text-[var(--warning)]" : "text-[var(--error)]";
+        const status = c.ok ? "HEDEFTE" : c.warn ? "GELİŞTİR" : "KRİTİK";
+        return `
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-[var(--foreground)]">${c.label}</span>
+              <span class="font-mono font-semibold ${badgeCls}">${status}</span>
+            </div>
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">${c.val}</div>
+            <p class="text-xs text-[var(--foreground)]">${c.tip}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Event delegation
+    document.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest(".tab-btn");
+      if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+
+      const wkBtn = e.target.closest(".week-filter");
+      if (wkBtn) {
+        currentWeekFilter = wkBtn.dataset.week;
+        document.querySelectorAll(".week-filter").forEach(b => {
+          b.className = b.dataset.week === currentWeekFilter
+            ? "week-filter px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "week-filter px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+        });
+        renderShorts();
+        return;
+      }
+
+      const cpBtn = e.target.closest(".copy-btn");
+      if (cpBtn) {
+        if (cpBtn.dataset.copyTarget) {
+          copyText(document.getElementById(cpBtn.dataset.copyTarget).textContent);
+        } else if (cpBtn.dataset.copyText !== undefined) {
+          copyText(cpBtn.dataset.copyText);
+        } else if (cpBtn.dataset.copyRaw !== undefined) {
+          copyText(cpBtn.dataset.copyRaw);
+        }
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target.classList.contains("persist-chk")) {
+        checkState[e.target.dataset.checkId] = e.target.checked;
+        saveChecks(checkState);
+        updateProgress();
+      }
+    });
+
+    document.getElementById("reset-progress-btn").addEventListener("click", () => {
+      checkState = {};
+      saveChecks(checkState);
+      syncCheckboxes();
+      showToast("İlerleme sıfırlandı");
+    });
+
+    ["inp-viewed", "inp-apv", "inp-ctr", "inp-ret"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateKPI);
+    });
+
+    // Init
+    renderUnlist();
+    renderExistingShorts();
+    renderShorts();
+    renderPolls();
+    renderLongform();
+    syncCheckboxes();
+    switchTab("cleanup");
+    updateKPI();
+  </script>
+</body>
+</html>
