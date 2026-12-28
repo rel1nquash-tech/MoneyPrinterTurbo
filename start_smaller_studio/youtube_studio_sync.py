@@ -340,16 +340,29 @@ def build_execution_plan(
     schedule_start: date | None = None,
     publish_hour_utc: int = 14,
     post_comments: bool = False,
+    only_ids: set[str] | None = None,
 ) -> dict[str, Any]:
     steps = (
         {"cleanup", "upgrade-core", "clean-shorts", "playlists", "upload-shorts", "upload-longform"}
         if step == "all"
         else {step}
     )
+    shorts_items = (
+        build_shorts_upload_items(privacy=privacy, schedule_start=schedule_start, publish_hour_utc=publish_hour_utc)
+        if "upload-shorts" in steps
+        else []
+    )
+    longform_items = build_longform_upload_items(privacy=privacy) if "upload-longform" in steps else []
+    if only_ids:
+        norm = {x.strip().lower() for x in only_ids if x.strip()}
+        shorts_items = [item for item in shorts_items if item["id"].lower() in norm]
+        longform_items = [item for item in longform_items if item["id"].lower() in norm]
+
     return {
         "mode": "plan",
         "selected_steps": sorted(steps),
         "post_comments": post_comments,
+        "only_ids": sorted(only_ids) if only_ids else None,
         "cleanup_unlist": list(UNLIST_VIDEOS) if "cleanup" in steps else [],
         "upgrade_core": {
             **CORE_VIDEO_UPGRADE,
@@ -359,14 +372,8 @@ def build_execution_plan(
         else None,
         "clean_shorts": list(EXISTING_CORE_SHORTS) if "clean-shorts" in steps else [],
         "playlists": list(PLAYLIST_SPECS) if "playlists" in steps else [],
-        "upload_shorts": (
-            build_shorts_upload_items(privacy=privacy, schedule_start=schedule_start, publish_hour_utc=publish_hour_utc)
-            if "upload-shorts" in steps
-            else []
-        ),
-        "upload_longform": (
-            build_longform_upload_items(privacy=privacy) if "upload-longform" in steps else []
-        ),
+        "upload_shorts": shorts_items,
+        "upload_longform": longform_items,
         "studio_ui_only_manual": list(STUDIO_UI_ONLY_ITEMS),
     }
 
@@ -645,12 +652,37 @@ def _parse_iso_date(raw: str) -> date:
     return date.fromisoformat(raw)
 
 
+def _parse_only_ids(raw: str | None) -> set[str] | None:
+    if not raw:
+        return None
+    vals = {part.strip().lower() for part in raw.split(",") if part.strip()}
+    return vals or None
+
+
+def find_past_publish_timestamps(plan: dict[str, Any], now_utc: datetime | None = None) -> list[str]:
+    ref = now_utc or datetime.now(timezone.utc)
+    past: list[str] = []
+    for item in plan.get("upload_shorts", []):
+        pub_at = item["status"].get("publishAt")
+        if pub_at:
+            dt = datetime.strptime(pub_at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            if dt <= ref:
+                past.append(f"{item['id']} ({pub_at})")
+    return past
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Start Smaller Studio YouTube Data API v3 sync & upload CLI")
     parser.add_argument(
         "--step",
         choices=["all", "cleanup", "upgrade-core", "clean-shorts", "playlists", "upload-shorts", "upload-longform"],
         default="all",
+    )
+    parser.add_argument(
+        "--only",
+        type=str,
+        default=None,
+        help="Comma-separated IDs to upload in quota-safe batches (e.g. ep01,ep02,ep03,ep04,ep05 or lf01,lf02)",
     )
     parser.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private")
     parser.add_argument("--schedule-start", type=_parse_iso_date, default=None, help="YYYY-MM-DD start for Mon/Wed/Fri Shorts publishAt")
@@ -668,6 +700,7 @@ def main(argv: list[str] | None = None) -> int:
         schedule_start=args.schedule_start,
         publish_hour_utc=args.publish_hour_utc,
         post_comments=args.post_comments,
+        only_ids=_parse_only_ids(args.only),
     )
     missing = collect_missing_assets(plan)
 
@@ -685,6 +718,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if missing:
         print("Error: Cannot --apply while required local media files are missing.", file=sys.stderr)
+        return 2
+    past_slots = find_past_publish_timestamps(plan)
+    if past_slots:
+        print(
+            "Error: Scheduled publishAt timestamps must be in the future (UTC): "
+            + ", ".join(past_slots)
+            + ". Pass a future --schedule-start YYYY-MM-DD.",
+            file=sys.stderr,
+        )
         return 2
 
     apply_plan(plan, args.client_secret, args.token)

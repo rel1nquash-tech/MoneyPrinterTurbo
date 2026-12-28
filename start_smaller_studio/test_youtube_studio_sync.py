@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 KIT_DIR = Path(__file__).resolve().parent
@@ -98,6 +98,27 @@ class TestYouTubeStudioSync(unittest.TestCase):
             self.assertEqual(len(exported["upload_shorts"]), 10)
             self.assertIn("publishAt", exported["upload_shorts"][0]["status"])
             self.assertIn("DRY-RUN", buf.getvalue())
+
+    def test_only_filter_preserves_mwf_slots_and_detects_past_dates(self) -> None:
+        full_plan = yss.build_execution_plan(step="upload-shorts", schedule_start=date(2026, 12, 30))
+        batch2_plan = yss.build_execution_plan(
+            step="upload-shorts",
+            schedule_start=date(2026, 12, 30),
+            only_ids={"ep06", "ep07", "ep08", "ep09", "ep10"},
+        )
+        self.assertEqual([x["id"] for x in batch2_plan["upload_shorts"]], ["ep06", "ep07", "ep08", "ep09", "ep10"])
+        self.assertEqual(
+            batch2_plan["upload_shorts"][0]["status"]["publishAt"],
+            full_plan["upload_shorts"][5]["status"]["publishAt"],
+        )
+        ref = datetime(2026, 12, 28, 22, 0, tzinfo=timezone.utc)
+        self.assertEqual(yss.find_past_publish_timestamps(batch2_plan, now_utc=ref), [])
+        old_plan = yss.build_execution_plan(
+            step="upload-shorts",
+            schedule_start=date(2026, 12, 21),
+            only_ids={"ep01"},
+        )
+        self.assertEqual(len(yss.find_past_publish_timestamps(old_plan, now_utc=ref)), 1)
 
 
 if __name__ == "__main__":
